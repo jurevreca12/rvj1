@@ -4,6 +4,7 @@ include $(THIS_MAKEFILE_DIR)/common.mk
 .PHONY: sim_flist sim_flist_rvj1_ifu, sim_flist_rvj1_ifu_rvc , sim_flist_lsu
 .PHONY: devtreeblob 
 .PHONY: devcontainer-up devcontainer-exec
+.PHONY: test
 
 # Filelists
 BENDER_SIM_ARGS := -t rtl -t sim 
@@ -35,6 +36,9 @@ $(BUILD_CONFIG_DTB): $(SCRIPTS_DTS)
 	$(DTC) -o $(BUILD_CONFIG_DTB) $(SCRIPTS_DTS)
 	
 devtreeblob: $(BUILD_CONFIG_DTB)
+
+test:
+	$(PYTEST) -n auto
 
 devcontainer-up:                                        
 	devcontainer up --workspace-folder $(THIS_MAKEFILE_DIR)      
