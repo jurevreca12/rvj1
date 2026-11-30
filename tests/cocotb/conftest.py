@@ -1,5 +1,7 @@
 import os
 import itertools
+import ast
+from functools import lru_cache
 from filelock import FileLock
 from typing import Callable, Any
 from subprocess import run
@@ -35,6 +37,34 @@ WAVES      = os.getenv("WAVES",        default=False)
 RVFI       = os.getenv("RVFI",         default=True)
 RVFI_TRACE = os.getenv("RVFI_TRACE",   default=False)
 ASSERTIONS = os.getenv("ASSERTIONS",   default=True)
+
+# params that are test arguments (as opposed to build-level params like ifu_build)
+TEST_ARG_PARAMS = {"burst_len", "cmd"}
+
+@lru_cache(maxsize=None)
+def _testcase_args(path: str) -> dict[str, frozenset[str]]:
+    """name -> argument names, for every <something>.testcase(...) async function."""
+    tree = ast.parse(Path(path).read_text())
+    out = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.AsyncFunctionDef):
+            for dec in node.decorator_list:
+                f = dec.func if isinstance(dec, ast.Call) else dec
+                if isinstance(f, ast.Attribute) and f.attr == "testcase":
+                    out[node.name] = frozenset(a.arg for a in node.args.args)
+    return out
+
+def pytest_itemcollected(item):
+    if cocotb.is_simulation:
+        cfg = os.environ.get("IFU_CONFIG")
+        if cfg:
+            item.extra_keyword_matches.add(cfg)
+        return
+    cs = getattr(item, "callspec", None)
+    runner_params = (set(cs.params) if cs else set()) & TEST_ARG_PARAMS
+    for name, args in _testcase_args(str(item.path)).items():
+        if (args & TEST_ARG_PARAMS) == runner_params:
+            item.extra_keyword_matches.add(name)
 
 def pytest_addoption(parser):
     parser.addoption(
@@ -149,7 +179,33 @@ def generate_lsu_cases(metafunc):
         choices = [os.environ["LSU_CMD"]] if cocotb.is_simulation else ["STORE", "LOAD"]
         metafunc.parametrize("cmd", choices)
 
+def _param(item, name):
+    cs = getattr(item, "callspec", None)
+    return cs.params.get(name) if cs else None   # None = item doesn't take this param
+
+def _select_for_runner(config, items):
+    """In the simulator, keep only the items this runner was launched for."""
+    if not cocotb.is_simulation:
+        return
+    # param name -> set of acceptable values (None = item doesn't carry the param)
+    if "LSU_CMD" in os.environ:
+        wanted = {
+            "burst_len": {os.environ["LSU_BURST_LEN"] or None},
+            "cmd":       {os.environ["LSU_CMD"] or None},
+        }
+    elif "IFU_CONFIG" in os.environ:
+        wanted = {"ifu_build": {None, os.environ["IFU_CONFIG"]}}
+    else:
+        return
+    selected = [i for i in items
+                if all(_param(i, k) in v for k, v in wanted.items())]
+    deselected = [i for i in items if i not in selected]
+    if deselected:
+        config.hook.pytest_deselected(items=deselected)
+        items[:] = selected
+
 def pytest_collection_modifyitems(config, items):
+    _select_for_runner(config, items)
     cases = config.getoption("--case")
     if cases:
         selected = [
@@ -276,21 +332,21 @@ def ifu_build(request):
                 waves = False,
             )
             ready_path.write_text("BUILD COMPLETE\n")
-    return (runner, request.param, build_dir)
+    return (runner, request.param, build_dir, config)
 
 @pytest.fixture()
 def ifu_fixture(request: FixtureRequest, ifu_build, worker_id) -> Callable[[], Any] | SimHandleBase:
-    (runner, hdl_toplevel, build_dir) = ifu_build
+    (runner, hdl_toplevel, build_dir, config) = ifu_build
     results_xml_file = build_dir / f"results_{str(worker_id)}.xml"
     return lambda: runner.test(
         hdl_toplevel="ifu_mem_test_top",
         hdl_toplevel_lang='verilog',
         test_module=request.module.__name__,
-        test_filter=f"^run_and_jump$",
         test_dir=get_make_var("TEST_COCOTB_DIR"),
         plusargs=[f"+MEM_INIT_FILE=/workspaces/rvj1/tests/cocotb/ifu_test_mem.hex"],
         build_dir=build_dir,
         results_xml=results_xml_file,
+        extra_env={"IFU_CONFIG": config},
         verbose=True
     )
 
