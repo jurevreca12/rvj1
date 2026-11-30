@@ -101,24 +101,24 @@ def generate_elf_cases(metafunc):
         if explicit_elfs:
             elfs = [('explicit', Path(p).expanduser().resolve()) for p in explicit_elfs]
         else:
-            config_build = os.path.abspath(
+            config_build = Path(
                 os.path.join(ROOT_DIR, "build", config, "tests")
             )
-            elfs  = sorted(
+            dir_elfs  = sorted(
                 (directory, elf)
                 for directory in ELF_GROUP_DIRS[elf_group]
-                for elf in Path(os.path.join(config_build, directory)).rglob("*.elf")
+                for elf in (config_build / directory).rglob("*.elf")
             )
-        missing = [elf[1] for elf in elfs if not elf[1].is_file()]
+        missing = [elf for (_, elf) in dir_elfs if not elf.is_file()]
         if missing:
             raise pytest.UsageError(
                 f"Missing ELF(s): {', '.join(str(p) for p in missing)}"
             )
-        if not elfs:
+        if not dir_elfs:
             raise pytest.UsageError(
                 f"No ELFs found for elf group {elf_group!r}, config {config!r}"
             )
-        for directory, elf in elfs:
+        for directory, elf in dir_elfs:
             if f"{config}-{directory}-{elf.stem}" in SKIP_LIST:
                 continue
             rows.append(
@@ -185,7 +185,7 @@ def pytest_collection_modifyitems(config, items):
         )
 
 @pytest.fixture(scope="session")
-def cpu_build(request: FixtureRequest, worker_id):
+def cpu_build(request: FixtureRequest):
     config = request.param
     root_build_dir = Path(
         ROOT_DIR, 'build', config, 'cocotb' 
@@ -222,13 +222,14 @@ def cpu_build(request: FixtureRequest, worker_id):
         return (runner, hdl_toplevel, build_dir)
 
 @pytest.fixture()
-def cpu_fixture(request: FixtureRequest, cpu_build) -> Callable[[], Any] | SimHandleBase:
+def cpu_fixture(request: FixtureRequest, cpu_build, worker_id) -> Callable[[], Any] | SimHandleBase:
     (runner, hdl_toplevel, build_dir) = cpu_build
     config = request.node.callspec.params["cpu_build"]
     elf = request.node.callspec.params["elf"]
     hex_file = elf2hex(elf)
     exit_addr = get_exit_addr(elf)
     print(f"Using  the exit address: {hex(exit_addr)}")
+    results_xml_file = build_dir / f"results_{str(worker_id)}.xml"
     return lambda: runner.test(
         hdl_toplevel=hdl_toplevel,
         hdl_toplevel_lang='verilog',
@@ -236,7 +237,7 @@ def cpu_fixture(request: FixtureRequest, cpu_build) -> Callable[[], Any] | SimHa
         plusargs=[f"+MEM_INIT_FILE={str(hex_file)}"],
         build_dir=build_dir,
         test_dir=get_make_var("TEST_COCOTB_DIR"),
-        #results_xml=results_xml,
+        results_xml=results_xml_file,
         extra_env={
             "ELF_FILE": elf,
             "DTB_FILE": f"/workspaces/rvj1/build/{config}/config/sim.dtb",
@@ -278,16 +279,18 @@ def ifu_build(request):
     return (runner, request.param, build_dir)
 
 @pytest.fixture()
-def ifu_fixture(request: FixtureRequest, ifu_build) -> Callable[[], Any] | SimHandleBase:
+def ifu_fixture(request: FixtureRequest, ifu_build, worker_id) -> Callable[[], Any] | SimHandleBase:
     (runner, hdl_toplevel, build_dir) = ifu_build
+    results_xml_file = build_dir / f"results_{str(worker_id)}.xml"
     return lambda: runner.test(
         hdl_toplevel="ifu_mem_test_top",
         hdl_toplevel_lang='verilog',
         test_module=request.module.__name__,
+        test_filter=f"^run_and_jump$",
+        test_dir=get_make_var("TEST_COCOTB_DIR"),
         plusargs=[f"+MEM_INIT_FILE=/workspaces/rvj1/tests/cocotb/ifu_test_mem.hex"],
         build_dir=build_dir,
-        test_dir=get_make_var("TEST_COCOTB_DIR"),
-        #results_xml=results_xml,
+        results_xml=results_xml_file,
         verbose=True
     )
 
@@ -321,20 +324,13 @@ def lsu_build(request):
     return (runner, build_dir)
 
 @pytest.fixture()
-def lsu_fixture(request: FixtureRequest, lsu_build) -> Callable[[], Any] | SimHandleBase:
+def lsu_fixture(request: FixtureRequest, lsu_build, worker_id) -> Callable[[], Any] | SimHandleBase:
     (runner, build_dir) = lsu_build
-    print(f"\nREQUEST: {request}")
-    print(f"NODE: {request.node}")
-    print(f"NODEID: {request.node.nodeid}")
-    print(f"FIxturename: {request.fixturename}")
-    if hasattr(request, "_parent_request"):
-        print("PARENT REQUEST:", request._parent_request)
-        print("PARENT NODE:", request._parent_request.node)
-        print("PARENT NODEID:", request._parent_request.node.nodeid)
     callspec = getattr(request.node, "callspec", None)
     params = callspec.params if callspec is not None else {}
     cmd = params.get('cmd', "")
     burst_len = params.get('burst_len', "")
+    results_xml_file = build_dir / f"results_{str(worker_id)}.xml"
     return lambda: runner.test(
         hdl_toplevel="lsu_mem_test_top",
         hdl_toplevel_lang='verilog',
@@ -342,7 +338,7 @@ def lsu_fixture(request: FixtureRequest, lsu_build) -> Callable[[], Any] | SimHa
         plusargs=[],
         build_dir=build_dir,
         test_dir=get_make_var("TEST_COCOTB_DIR"),
-        #results_xml=results_xml,
+        results_xml=results_xml_file,
         extra_env={
             "LSU_CMD": cmd,
             "LSU_BURST_LEN": burst_len
