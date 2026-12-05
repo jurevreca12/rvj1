@@ -1,7 +1,7 @@
 THIS_MAKEFILE_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 include $(THIS_MAKEFILE_DIR)/common.mk
 
-.PHONY: sim_flist sim_flist_rvj1_ifu, sim_flist_rvj1_ifu_rvc , sim_flist_lsu
+.PHONY: sim_flist sim_flist_rvj1_ifu sim_flist_rvj1_ifu_rvc sim_flist_lsu
 .PHONY: devtreeblob 
 .PHONY: devcontainer-up devcontainer-exec
 .PHONY: test
