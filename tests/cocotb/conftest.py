@@ -37,6 +37,13 @@ WAVES      = os.getenv("WAVES",        default=False)
 RVFI       = os.getenv("RVFI",         default=True)
 RVFI_TRACE = os.getenv("RVFI_TRACE",   default=False)
 ASSERTIONS = os.getenv("ASSERTIONS",   default=True)
+HDL_DEFINES = {}
+if RVFI:
+    HDL_DEFINES['RVFI'] = 1
+if RVFI_TRACE:
+    HDL_DEFINES['RVFI_TRACE'] = 1
+if ASSERTIONS:
+    HDL_DEFINES['ASSERTIONS'] = 1
 
 # params that are test arguments (as opposed to build-level params like ifu_build)
 TEST_ARG_PARAMS = {"burst_len", "cmd"}
@@ -66,6 +73,19 @@ def pytest_itemcollected(item):
         if (args & TEST_ARG_PARAMS) == runner_params:
             item.extra_keyword_matches.add(name)
 
+CUSTOM_OPTS = ("--config", "--elf")
+def _strip_custom_opts(args):
+    out, skip_next = [], False
+    for a in args:
+        if skip_next:
+            skip_next = False
+            continue
+        if a.split("=", 1)[0] in CUSTOM_OPTS:
+            skip_next = "=" not in a      # "--elf X" form also drops its value
+            continue
+        out.append(a)
+    return out
+
 def pytest_addoption(parser):
     parser.addoption(
         "--config",
@@ -79,9 +99,18 @@ def pytest_addoption(parser):
         default=None,
         help="Run this ELF instead of discovering ELFs; may be repeated",
     )
-    parser.addoption("--case", action="append", default=[])
 
+@pytest.hookimpl(tryfirst=True)
 def pytest_configure(config):
+    if cocotb.is_simulation:
+        return        # inner pytest: nothing to do (see note below)
+
+    # Inner pytest gets our args minus the custom options it can't parse.
+    # Never leave this empty, or the plugin falls back to forwarding everything.
+    config.option.cocotb_pytest_args = (
+        _strip_custom_opts(list(config.invocation_params.args))
+        or ["-p", "no:cacheprovider"]
+    )
     if hasattr(config, "workerinput"):
         return  # This is an xdist worker.
 
@@ -128,12 +157,10 @@ def generate_elf_cases(metafunc):
     rows = []
 
     for config in configs:
+        config_build = Path(os.path.join(ROOT_DIR, "build", config, "tests"))
         if explicit_elfs:
-            elfs = [('explicit', Path(p).expanduser().resolve()) for p in explicit_elfs]
+            dir_elfs = [('cosim', Path(p).expanduser().resolve()) for p in explicit_elfs]
         else:
-            config_build = Path(
-                os.path.join(ROOT_DIR, "build", config, "tests")
-            )
             dir_elfs  = sorted(
                 (directory, elf)
                 for directory in ELF_GROUP_DIRS[elf_group]
@@ -205,18 +232,7 @@ def _select_for_runner(config, items):
         items[:] = selected
 
 def pytest_collection_modifyitems(config, items):
-    _select_for_runner(config, items)
-    cases = config.getoption("--case")
-    if cases:
-        selected = [
-            item for item in items
-            if any(item.nodeid.endswith(f"[{case}]") for case in cases)
-        ]
-        deselected = [item for item in items if item not in selected]
-
-        if deselected:
-            config.hook.pytest_deselected(items=deselected)
-            items[:] = selected
+    _select_for_runner(config, items)  
     order0 = {
         "regcmp": 0,
         "cosim": 1,
@@ -260,11 +276,7 @@ def cpu_build(request: FixtureRequest):
                 always=True,
                 sources=[],  # flist
                 includes=[], # flist
-                defines={
-                    'RVFI': int(RVFI),
-                    'RVFI_TRACE': int(RVFI_TRACE),
-                    'ASSERTIONS': int(ASSERTIONS)
-                },
+                defines=HDL_DEFINES,
                 hdl_toplevel=hdl_toplevel,
                 build_args=get_buildargs(config, WAVES, 'verilator'),
                 parameters={
