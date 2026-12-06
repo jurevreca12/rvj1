@@ -1,10 +1,13 @@
-// 
+// Copyright 2026, Jožef Stefan Institute and University of Ljubljana, Slovenia
+// Apache 2.0 License, see LICENSE file in root directory
+// SPDX-License-Identifier: Apache-2.0
+//
+// DESCRIPTION: 
 // FIFO always reads in 32 bits of data. It outputs either 32 bit or 16 bit,
-// depending on the last two bits (see RV compressed instrucitons). If the
+// depending on the last two bits (see RV compressed instructions). If the
 // output is 16 bit, it is expected that the lower 16 bits of read_data_o
 // are populated, and the other 16 bits is set to zero.
 //
-
 // LIMITATIONS:
 // - assume DEPTH is po2 (for pointer arithmetic) TODO
 
@@ -143,13 +146,10 @@ module fifo_comp #(
 
   // Full/empty
   always_comb begin
-    if (mem[read_ptr][1:0] == 2'b11) begin
+    if (mem[read_ptr][1:0] == 2'b11)
       read_valid_o = fifo_counter >= 2;
-      // read_valid_o = fifo_counter >= 2 && ~err_mem[err_read_ptr];
-    end else begin
+    else
       read_valid_o = fifo_counter >= 1;
-      // read_valid_o = fifo_counter >= 1 && ~err_mem[err_read_ptr];
-    end
   end
   assign write_ready_o  = fifo_counter < (DEPTH - 1);  // FIFO not full - TODO 16
 endmodule

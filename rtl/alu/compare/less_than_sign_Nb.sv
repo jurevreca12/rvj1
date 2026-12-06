@@ -1,16 +1,7 @@
-////////////////////////////////////////////////////////////////////////////////
-// Engineer:       Jure Vreča - jurevreca12@gmail.com                         //
-//                                                                            //
-//                                                                            //
-//                                                                            //
-// Design Name:    less_than_sign_Nb                                          //
-// Project Name:   riscv-jedro-1                                              //
-// Language:       Verilog                                                    //
-//                                                                            //
-// Description:    The module checks if a is less than b (a < b).             //
-//                 This is for signed (2's complement numbers)                //
-//                                                                            //
-////////////////////////////////////////////////////////////////////////////////
+// Copyright 2026, Jožef Stefan Institute and University of Ljubljana, Slovenia
+// Apache 2.0 License, see LICENSE file in root directory
+// SPDX-License-Identifier: Apache-2.0
+//
 
 module less_than_sign_Nb #(parameter int N = 32) (
   input  logic [N-1:0] a,

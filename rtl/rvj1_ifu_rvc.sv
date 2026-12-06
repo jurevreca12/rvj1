@@ -1,43 +1,8 @@
-////////////////////////////////////////////////////////////////////////////////////
-// Engineer:       Jure Vreca - jurevreca12@gmail.com                             //
-//                 Tadej Paris -                                                  //
-//                                                                                //
-//                                                                                //
-// Design Name:    rvj1_ifu_rvc                                                   //
-// Project Name:   riscv-jedro-1                                                  //
-// Language:       System Verilog                                                 //
-//                                                                                //
-// Description:    The instruction fetch unit.                                    //
-//                                                                                //
-//                  +----------------------------------+                          //
-//                  |                                  |                          //
-//                  |                +-------+         |                          //
-//    instr_req_if  |                | next  |         | jmp_addr_if              //
-//  <----------------<---------------| insn  |<----------------------             //
-//                  |         |      | logic |    |    |                          //
-//                  |         |      +-------+    |    |                          //
-//                  |         |                   |    |                          //
-//                  |         |               rst |    |                          //
-//                  |         |     +--------+ <--|    |                          //
-//                  |         |     | act    |         |                          //
-//                  |         |---->| id     |-----    |                          //
-//                  |         |     | buff   |    |    |                          //
-//                  |         |     +--------+    |    |                          //
-//                  |         v                   |    |                          //
-//                  |     +-------+               |    |                          //
-//                  |     | act   |               |    |                          //
-//                  |     | req   |--------+      |    |                          //
-//                  |     | buff  |        |      |    |                          //
-//                  |     +-------+        |      v    |   dec_if                 //
-//                  |                      +----------->------------->            //
-//   instr_rsp_if   |     +-------+        |           |                          //
-//                  |     |rsp    |        |           |                          //
-// ----------------->---->|buff   ---------+           |                          //
-//                  |     |       |                    |                          //
-//                  |     +-------+                    |                          //
-//                  |                                  |                          //
-//                  +----------------------------------+                          //
-////////////////////////////////////////////////////////////////////////////////////
+// Copyright 2026, Jožef Stefan Institute and University of Ljubljana, Slovenia
+// Apache 2.0 License, see LICENSE file in root directory
+// SPDX-License-Identifier: Apache-2.0
+//
+// Authors: Jure Vreča, Tadej Pariš
 
 /* verilator lint_off IMPORTSTAR */
 

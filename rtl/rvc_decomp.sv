@@ -1,6 +1,10 @@
-// sprejema ukaze iz FIFO in jih posreduje decoderju
-// kompresirane ukaze vmes dekompresira
-// prirejeno po https://github.com/lowRISC/ibex/blob/master/rtl/ibex_compressed_decoder.sv
+// Copyright 2026, Jožef Stefan Institute and University of Ljubljana, Slovenia
+// Apache 2.0 License, see LICENSE file in root directory
+// SPDX-License-Identifier: Apache-2.0
+//
+// Based on: https://github.com/lowRISC/ibex/blob/master/rtl/ibex_compressed_decoder.sv
+//
+// Authors: Tadej Pariš
 
 module rvc_decomp import rvj1_pkg::*; (
     input  logic [31:0]     instr_i,

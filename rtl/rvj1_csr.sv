@@ -1,15 +1,7 @@
-////////////////////////////////////////////////////////////////////////////////
-// Engineer:       Jure Vreca - jurevreca12@gmail.com                         //
-//                                                                            //
-//                                                                            //
-//                                                                            //
-// Design Name:    rvj1_csr                                                   //
-// Project Name:   riscv-jedro-1                                              //
-// Language:       System Verilog                                             //
-//                                                                            //
-// Description:    The csr reg file of the rvj1 riscv core.                   //
-//                                                                            //
-////////////////////////////////////////////////////////////////////////////////
+// Copyright 2026, Jožef Stefan Institute and University of Ljubljana, Slovenia
+// Apache 2.0 License, see LICENSE file in root directory
+// SPDX-License-Identifier: Apache-2.0
+//
 
 `include "rvj1_defines.svh"
 
