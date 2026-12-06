@@ -1,15 +1,7 @@
-////////////////////////////////////////////////////////////////////////////////
-// Engineer:       Jure Vreca - jurevreca12@gmail.com                         //
-//                                                                            //
-//                                                                            //
-//                                                                            //
-// Design Name:    rvj1_dec                                                   //
-// Project Name:   riscv-jedro-1                                              //
-// Language:       System Verilog                                             //
-//                                                                            //
-// Description:    Decoder for the RV32I instructions.                        //
-//                                                                            //
-////////////////////////////////////////////////////////////////////////////////
+// Copyright 2026, Jožef Stefan Institute and University of Ljubljana, Slovenia
+// Apache 2.0 License, see LICENSE file in root directory
+// SPDX-License-Identifier: Apache-2.0
+//
 
 /* verilator lint_off IMPORTSTAR */
 module rvj1_dec import rvj1_pkg::*;

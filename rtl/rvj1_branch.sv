@@ -1,3 +1,8 @@
+// Copyright 2026, Jožef Stefan Institute and University of Ljubljana, Slovenia
+// Apache 2.0 License, see LICENSE file in root directory
+// SPDX-License-Identifier: Apache-2.0
+//
+
 module rvj1_branch import rvj1_pkg::*; (
     input  logic [31:0]  alu_res_r_i,
     input  branch_ctrl_e branch_type_i,

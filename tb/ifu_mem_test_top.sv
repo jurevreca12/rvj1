@@ -1,15 +1,7 @@
-////////////////////////////////////////////////////////////////////////////////////
-// Engineer:       Jure Vreca - jurevreca12@gmail.com                             //
-//                                                                                //
-//                                                                                //
-//                                                                                //
-// Design Name:    rvj1_ifu                                                       //
-// Project Name:   riscv-jedro-1                                                  //
-// Language:       System Verilog                                                 //
-//                                                                                //
-// Description:    The instruction fetch unit test module.                        //
-//                                                                                //
-////////////////////////////////////////////////////////////////////////////////////
+// Copyright 2026, Jožef Stefan Institute and University of Ljubljana, Slovenia
+// Apache 2.0 License, see LICENSE file in root directory
+// SPDX-License-Identifier: Apache-2.0
+//
 
 /* verilator lint_off IMPORTSTAR */
 module ifu_mem_test_top import rvj1_pkg::*; #(

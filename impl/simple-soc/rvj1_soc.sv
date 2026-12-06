@@ -1,16 +1,7 @@
-////////////////////////////////////////////////////////////////////////////////
-// Engineer:       Jure Vreca - jurevreca12@gmail.com                         //
-//                                                                            //
-//                                                                            //
-//                                                                            //
-// Design Name:    rvj1_soc                                                   //
-// Project Name:   riscv-jedro-1                                              //
-// Language:       System Verilog                                             //
-//                                                                            //
-// Description:    Very simple SoC with rvj1 core.                            //
-//                                                                            //
-////////////////////////////////////////////////////////////////////////////////
-
+// Copyright 2026, Jožef Stefan Institute and University of Ljubljana, Slovenia
+// Apache 2.0 License, see LICENSE file in root directory
+// SPDX-License-Identifier: Apache-2.0
+//
 
 import rvj1_defines::*;
 

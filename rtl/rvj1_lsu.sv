@@ -1,47 +1,7 @@
-////////////////////////////////////////////////////////////////////////////////
-// Engineer:       Jure Vreca - jurevreca12@gmail.com                         //
-//                                                                            //
-//                                                                            //
-//                                                                            //
-// Design Name:    rvj1_lsu                                                   //
-// Project Name:   riscv-jedro-1                                              //
-// Language:       System Verilog                                             //
-//                                                                            //
-// Description:    The load-store unit.                                       //
-//                                                                            //
-//        |                      |                                            //
-//        |     +---------+      |                                            //
-// lsu_if |     | request |      | data_req_if                                //
-//      --|---->| buffer  |---|----->                                         //
-//        |     |         |   |  |                                            //
-//        |     +---------+   |  |                                            //
-//        |                   |  |                                            //
-//        |     +----------+  |  |                                            //
-//  rf_if |     | active   |  |  |                                            //
-//      <---+<--| request  |<-+  |                                            //
-//        | |   | buffer   |     |                                            //
-//        | |   +----------+     |                                            //
-//        | |                    |                                            //
-//        | |   +----------+     |                                            //
-//        | |   | response |     | data_rsp_if                                //
-//        | +---- buffer   |<--------                                         //
-//        |     |          |     |                                            //
-//        |     +----------+     |                                            //
-//        |                      |                                            //
-//                                                                            //
-// The LSU handles read and write requests in order.                          //
-//                                                                            //
-// The core should always be ready to handle responses. In case of writes     //
-// that is not a big problem. In case of reads the core needs to stall.       //
-//                                                                            //
-// The data request and response interfaces, on the other hand, have no such  //
-// restriction. This means that the LSU needs to be able to buffer the        //
-// requests and stall the core while waiting for the responses.               //
-//                                                                            //
-// The risc-v spec allows fatal exceptions (e.g., bus errors) to be           //
-// imprecise. This means we do not have to wait for each request on the bus   //
-// to finnish, before issuing further requests.                               //
-////////////////////////////////////////////////////////////////////////////////
+// Copyright 2026, Jožef Stefan Institute and University of Ljubljana, Slovenia
+// Apache 2.0 License, see LICENSE file in root directory
+// SPDX-License-Identifier: Apache-2.0
+//
 
 
 /* verilator lint_off IMPORTSTAR */

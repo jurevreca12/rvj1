@@ -1,3 +1,8 @@
+# Copyright 2026, Jožef Stefan Institute and University of Ljubljana, Slovenia
+# Apache 2.0 License, see LICENSE file in root directory
+# SPDX-License-Identifier: Apache-2.0
+#
+
 import pytest
 from forastero.io import IORole, io_suffix_style
 from forastero import BaseBench

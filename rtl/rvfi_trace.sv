@@ -1,16 +1,11 @@
-////////////////////////////////////////////////////////////////////////////////
-// Engineer:       Jure Vreca - jurevreca12@gmail.com                         //
-//                                                                            //
-//                                                                            //
-//                                                                            //
-// Design Name:    rvfi_trace                                                 //
-// Project Name:   riscv-jedro-1                                              //
-// Language:       System Verilog                                             //
-//                                                                            //
-// Description:    Traces the rvfi interface to produce a log equivalent to   //
-//                 the log produced by spike with --log-commits option.       //
-//                 This enables easy debuging of traces.                      //
-////////////////////////////////////////////////////////////////////////////////
+// Copyright 2026, Jožef Stefan Institute and University of Ljubljana, Slovenia
+// Apache 2.0 License, see LICENSE file in root directory
+// SPDX-License-Identifier: Apache-2.0
+//
+// Description: Traces the rvfi interface to produce a log equivalent to
+//              the log produced by spike with --log-commits option. 
+//              This enables easy debuging of traces.
+
 `include "rvj1_defines.svh"
 `include "rvfi_macros.svh"
 

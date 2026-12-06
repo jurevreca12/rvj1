@@ -1,15 +1,7 @@
-////////////////////////////////////////////////////////////////////////////////
-// Engineer:       Jure Vreca - jure.vreca@ijs.si                             //
-//                                                                            //
-//                                                                            //
-//                                                                            //
-// Design Name:    rvj1_ctrl                                                  //
-// Project Name:   riscv-jedro-1                                              //
-// Language:       System Verilog                                             //
-//                                                                            //
-// Description:    Controller for the rvj1 core.                              //
-//                                                                            //
-////////////////////////////////////////////////////////////////////////////////
+// Copyright 2026, Jožef Stefan Institute and University of Ljubljana, Slovenia
+// Apache 2.0 License, see LICENSE file in root directory
+// SPDX-License-Identifier: Apache-2.0
+//
 
 `include "rvj1_defines.svh"
 
